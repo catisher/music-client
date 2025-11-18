@@ -113,7 +113,7 @@ export default defineComponent({
 
   &::before {
     content: "";
-    background-color: $color-blue-shallow;
+    background-color: rgba($color-blue-shallow, 0.5); /* 半透明背景 */
     position: absolute;
     top: 0;
     width: 100%;
