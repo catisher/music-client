@@ -1,8 +1,8 @@
 <template>
   <!--轮播图-->
-  <el-carousel v-if="swiperList.length" class="swiper-container" type="card" height="20vw" :interval="4000">
+  <el-carousel v-if="swiperList.length" class="swiper-container" height="400px" :interval="4000">
     <el-carousel-item v-for="(item, index) in swiperList" :key="index">
-      <img :src="HttpManager.attachImageUrl(item.pic)" />
+      <img :src="HttpManager.attachImageUrl(item.pic)" class="banner-img" />
     </el-carousel-item>
   </el-carousel>
   <!--热门歌单-->
@@ -23,11 +23,31 @@ const songList = ref([]); // 歌单列表
 const singerList = ref([]); // 歌手列表
 const swiperList = ref([]);// 轮播图 每次都在进行查询
 const { changeIndex } = mixin();
-try {
 
-  HttpManager.getBannerList().then((res) => {
-    swiperList.value = (res as ResponseBody).data.sort();
-  });
+// 默认轮播图数据，当获取失败时使用
+const defaultBannerList = [
+  { id: 1, pic: '@/assets/images/default.png' }, // 将使用默认占位图
+  { id: 2, pic: '@/assets/images/default.png' },
+  { id: 3, pic: '@/assets/images/default.png' }
+];
+
+try {
+  HttpManager.getBannerList()
+    .then((res) => {
+      const data = (res as ResponseBody).data;
+      // 确保数据存在且为数组
+      if (data && Array.isArray(data) && data.length > 0) {
+        swiperList.value = data.sort();
+      } else {
+        // 如果返回的数据为空，使用默认数据
+        swiperList.value = defaultBannerList;
+      }
+    })
+    .catch((error) => {
+      console.error('获取轮播图失败:', error);
+      // 请求失败时使用默认数据
+      swiperList.value = defaultBannerList;
+    });
 
   HttpManager.getSongList().then((res) => {
     songList.value = (res as ResponseBody).data.sort().slice(0, 10);
@@ -50,17 +70,14 @@ try {
 
 /*轮播图*/
 .swiper-container {
-  width: 90%;
+  width: 100%;
   margin: auto;
   padding-top: 20px;
-  img {
+  .banner-img {
     width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
-}
-
-.swiper-container:deep(.el-carousel__indicators.el-carousel__indicators--outside) {
-  display: inline-block;
-  transform: translateX(30vw);
 }
 
 .el-slider__runway {
